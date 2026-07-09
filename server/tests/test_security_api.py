@@ -1,7 +1,7 @@
 """API regression tests for P0 authorization fixes."""
 
-import json
 import io
+import json
 
 import pytest
 from fastapi.testclient import TestClient
@@ -10,6 +10,7 @@ from app import db
 from app.auth.passwords import hash_password
 from app.auth.rate_limit import reset_all_rate_limits
 from app.main import app
+from tests.conftest import purge_sec_test_artifacts
 
 
 def _login(username: str, password: str) -> TestClient:
@@ -27,6 +28,19 @@ def _conversation_id_from_sse(body: str) -> str:
         if line.startswith("data:") and '"conversation_id"' in line:
             return json.loads(line.removeprefix("data:").strip())["conversation_id"]
     raise AssertionError("conversation_id not found in SSE response")
+
+
+@pytest.fixture(scope="session", autouse=True)
+def cleanup_sec_test_session() -> None:
+    purge_sec_test_artifacts()
+    yield
+    purge_sec_test_artifacts()
+
+
+@pytest.fixture(autouse=True)
+def cleanup_sec_test_after_each() -> None:
+    yield
+    purge_sec_test_artifacts()
 
 
 @pytest.fixture(scope="module", autouse=True)
@@ -114,3 +128,15 @@ def test_login_rate_limit() -> None:
         json={"username": "sec_test_a", "password": "wrong"},
     )
     assert blocked.status_code == 429
+
+
+def test_llm_mode_change_requires_admin() -> None:
+    member = _login("sec_test_b", "pass-b")
+    denied = member.put(
+        "/system/llm",
+        json={"mode": "local"},
+    )
+    assert denied.status_code == 403
+
+    hidden = member.get("/system/admin")
+    assert hidden.status_code == 403
