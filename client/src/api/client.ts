@@ -3,6 +3,7 @@
  */
 
 import type {
+  AdminSystemSettings,
   AuthUser,
   ChatRequest,
   Citation,
@@ -11,7 +12,6 @@ import type {
   Document,
   LlmModeResponse,
   LoginRequest,
-  SystemCapabilities,
   UploadResponse,
 } from '../types/api'
 
@@ -188,9 +188,9 @@ export async function deleteDocument(documentId: string, hard = false): Promise<
   if (!res.ok) await parseError(res, `DELETE /documents/${documentId} failed`)
 }
 
-export async function getLlmMode(): Promise<LlmModeResponse> {
-  const res = await apiFetch(`${API_BASE}/system/llm`)
-  if (!res.ok) await parseError(res, 'GET /system/llm failed')
+export async function getAdminSystemSettings(): Promise<AdminSystemSettings> {
+  const res = await apiFetch(`${API_BASE}/system/admin`)
+  if (!res.ok) await parseError(res, 'GET /system/admin failed')
   return res.json()
 }
 
@@ -201,11 +201,5 @@ export async function setLlmMode(mode: 'local' | 'cloud'): Promise<LlmModeRespon
     body: JSON.stringify({ mode }),
   })
   if (!res.ok) await parseError(res, 'PUT /system/llm failed')
-  return res.json()
-}
-
-export async function getCapabilities(): Promise<SystemCapabilities> {
-  const res = await apiFetch(`${API_BASE}/system/capabilities`)
-  if (!res.ok) await parseError(res, 'GET /system/capabilities failed')
   return res.json()
 }

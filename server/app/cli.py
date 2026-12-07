@@ -19,6 +19,7 @@ def cmd_create_user(args: argparse.Namespace) -> int:
         username=args.username,
         display_name=args.display_name,
         password_hash=hash_password(args.password),
+        is_admin=args.admin,
     )
     print(f"Created user {args.username} ({user_id})")
     return 0
@@ -84,7 +85,12 @@ def main(argv: list[str] | None = None) -> int:
     create_user.add_argument("--username", required=True)
     create_user.add_argument("--display-name", required=True)
     create_user.add_argument("--password", required=True)
-    create_user.set_defaults(func=cmd_create_user)
+    create_user.add_argument(
+        "--admin",
+        action="store_true",
+        help="Grant admin role (can change deployment LLM mode)",
+    )
+    create_user.set_defaults(func=cmd_create_user, admin=False)
 
     preflight = sub.add_parser("preflight", help="Check DB and Ollama connectivity")
     preflight.set_defaults(func=cmd_preflight)

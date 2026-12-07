@@ -129,6 +129,7 @@ class AuthUser(BaseModel):
     id: str
     username: str
     display_name: str
+    is_admin: bool = False
 
 
 class LlmModeResponse(BaseModel):
@@ -144,3 +145,10 @@ class SystemCapabilities(BaseModel):
     local_chat: bool
     cloud_chat: bool
     cloud_configured: bool
+
+
+class AdminSystemSettings(BaseModel):
+    """Deployment LLM config — admin-only."""
+
+    llm_mode: str
+    capabilities: SystemCapabilities

@@ -1,8 +1,19 @@
 import { useEffect, useState } from 'react'
-import { getCapabilities, getLlmMode, setLlmMode } from '../api/client'
+import { getAdminSystemSettings, setLlmMode } from '../api/client'
+import { useAuth } from '../context/AuthContext'
 import type { LlmModeResponse, SystemCapabilities } from '../types/api'
 
 export default function LlmModeToggle() {
+  const { user } = useAuth()
+
+  if (!user?.is_admin) {
+    return null
+  }
+
+  return <LlmModeToggleAdmin />
+}
+
+function LlmModeToggleAdmin() {
   const [mode, setMode] = useState<LlmModeResponse['mode']>('local')
   const [caps, setCaps] = useState<SystemCapabilities | null>(null)
   const [loading, setLoading] = useState(true)
@@ -13,13 +24,15 @@ export default function LlmModeToggle() {
     let cancelled = false
     async function load() {
       try {
-        const [llm, capabilities] = await Promise.all([getLlmMode(), getCapabilities()])
+        const settings = await getAdminSystemSettings()
         if (!cancelled) {
-          setMode(llm.mode)
-          setCaps(capabilities)
+          setMode(settings.llm_mode)
+          setCaps(settings.capabilities)
         }
-      } catch {
-        /* header still usable without toggle state */
+      } catch (err) {
+        if (!cancelled) {
+          setError(err instanceof Error ? err.message : 'Could not load settings')
+        }
       } finally {
         if (!cancelled) setLoading(false)
       }

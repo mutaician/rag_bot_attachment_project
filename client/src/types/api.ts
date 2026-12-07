@@ -59,6 +59,7 @@ export interface AuthUser {
   id: string;
   username: string;
   display_name: string;
+  is_admin?: boolean;
 }
 
 export interface LoginRequest {
@@ -75,6 +76,11 @@ export interface SystemCapabilities {
   local_chat: boolean;
   cloud_chat: boolean;
   cloud_configured: boolean;
+}
+
+export interface AdminSystemSettings {
+  llm_mode: 'local' | 'cloud';
+  capabilities: SystemCapabilities;
 }
 
 /** One row in the conversation sidebar / list. */

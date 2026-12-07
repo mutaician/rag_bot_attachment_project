@@ -18,12 +18,13 @@ If the Postgres volume already existed before auth, apply migrations:
 docker compose exec -T postgres psql -U rag_user -d rag_db < server/db/migrations/002_users_sessions.sql
 docker compose exec -T postgres psql -U rag_user -d rag_db < server/db/migrations/003_chat_attribution.sql
 docker compose exec -T postgres psql -U rag_user -d rag_db < server/db/migrations/004_p0_security.sql
+docker compose exec -T postgres psql -U rag_user -d rag_db < server/db/migrations/005_user_admin.sql
 ```
 
 **Create a user** (no public registration):
 
 ```bash
-cd server && uv run python -m app.cli create-user --username admin --display-name "Admin" --password 'your-password'
+cd server && uv run python -m app.cli create-user --username admin --display-name "Admin" --password 'your-password' --admin
 ```
 
 **Backend** (terminal 1):
@@ -89,7 +90,7 @@ Open http://localhost:8080
 | `LOGIN_MAX_ATTEMPTS` | Failed logins before lockout (default 5) |
 | `LOGIN_RATE_WINDOW_SECONDS` | Rate limit window in seconds (default 300) |
 
-Chat LLM mode can be switched at runtime by any signed-in user via **Ask → Chat model (team)** — one setting per deployment.
+Chat LLM mode can be switched at runtime via **Ask → Chat model (team)** — **admins only** (one setting per deployment).
 
 **Authorization model:** Documents and team threads are shared library-wide. Private threads are visible only to their starter. Only the uploader may delete a document; only the thread starter may delete a conversation.
 

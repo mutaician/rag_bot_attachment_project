@@ -438,17 +438,24 @@ def _user_ref_from_row(
     )
 
 
-def create_user(username: str, display_name: str, password_hash: str) -> str:
+def create_user(
+    username: str,
+    display_name: str,
+    password_hash: str,
+    is_admin: bool = False,
+) -> str:
     """Insert a new user; returns user id."""
     user_id = uuid4()
     with get_connection() as conn:
         with conn.cursor() as cur:
             cur.execute(
                 """
-                INSERT INTO users (id, username, display_name, password_hash)
-                VALUES (%s, %s, %s, %s)
+                INSERT INTO users (
+                    id, username, display_name, password_hash, is_admin
+                )
+                VALUES (%s, %s, %s, %s, %s)
                 """,
-                (user_id, username, display_name, password_hash),
+                (user_id, username, display_name, password_hash, is_admin),
             )
         conn.commit()
     return str(user_id)
@@ -459,7 +466,7 @@ def get_user_by_username(username: str) -> dict | None:
         with conn.cursor() as cur:
             cur.execute(
                 """
-                SELECT id, username, display_name, password_hash, is_active
+                SELECT id, username, display_name, password_hash, is_active, is_admin
                 FROM users
                 WHERE username = %s
                 """,
@@ -474,6 +481,7 @@ def get_user_by_username(username: str) -> dict | None:
         "display_name": row[2],
         "password_hash": row[3],
         "is_active": row[4],
+        "is_admin": row[5],
     }
 
 
@@ -482,7 +490,7 @@ def get_user_by_session_hash(token_hash: str) -> dict | None:
         with conn.cursor() as cur:
             cur.execute(
                 """
-                SELECT u.id, u.username, u.display_name
+                SELECT u.id, u.username, u.display_name, u.is_admin
                 FROM sessions s
                 INNER JOIN users u ON u.id = s.user_id
                 WHERE s.token_hash = %s
@@ -498,6 +506,7 @@ def get_user_by_session_hash(token_hash: str) -> dict | None:
         "id": str(row[0]),
         "username": row[1],
         "display_name": row[2],
+        "is_admin": row[3],
     }
 
 

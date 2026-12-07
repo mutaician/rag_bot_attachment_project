@@ -69,6 +69,7 @@ def login(body: LoginRequest, request: Request, response: Response) -> AuthUser:
         id=user["id"],
         username=user["username"],
         display_name=user["display_name"],
+        is_admin=user["is_admin"],
     )
 
 
@@ -90,4 +91,5 @@ def me(user: CurrentUser = Depends(get_current_user)) -> AuthUser:
         id=user.id,
         username=user.username,
         display_name=user.display_name,
+        is_admin=user.is_admin,
     )
